@@ -56,6 +56,32 @@ def assign_tenors(
     return tenors
 
 
+def true_coupling_matrix(countries: list[str], seed: int, softest_fraction: float) -> np.ndarray:
+    """Synthetic nine-country ground-truth coupling (precision) matrix Q, not a
+    paper value: shares the paper's qualitative spectral shape (Sec. IV.B) of
+    one much softer "common level" eigenvalue (along the equal-weight vector)
+    well separated from larger "spread" eigenvalues, normalized to tr(Q) =
+    n_countries (src/string_model.cholesky_to_Q convention). `softest_fraction`
+    sets the softest eigenvalue relative to the next smallest (loosely near the
+    paper's reported ~35x ratio, see src/config.TRUE_Q_SOFTEST_EIGENVALUE_FRACTION).
+    """
+    n = len(countries)
+    rng = np.random.default_rng(seed)
+    ones = np.ones((n, 1)) / np.sqrt(n)
+    random_mat = rng.standard_normal((n, n))
+    random_mat[:, [0]] = ones
+    basis, _ = np.linalg.qr(random_mat)
+    if np.dot(basis[:, 0], ones[:, 0]) < 0:
+        basis[:, 0] *= -1
+    other_eigs = np.sort(rng.uniform(0.6, 1.8, size=n - 1))[::-1]
+    softest = other_eigs.min() * softest_fraction
+    eigvals = np.concatenate([[softest], other_eigs])
+    Q = basis @ np.diag(eigvals) @ basis.T
+    Q = 0.5 * (Q + Q.T)
+    Q *= n / np.trace(Q)
+    return Q
+
+
 def daily_panel_from_model(
     psi_by_country: dict[str, float],
     k_by_country: dict[str, float],

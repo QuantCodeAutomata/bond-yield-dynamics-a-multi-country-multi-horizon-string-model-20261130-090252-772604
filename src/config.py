@@ -121,6 +121,20 @@ EXP3_BLOCKWISE_BOOTSTRAP_REPS_RUN = 30  # executed replicates (runtime reduction
 # exp_4: Model A vs Model B comparison (Sec. III.C.1, Appendix M)
 # ---------------------------------------------------------------------------
 EXP4_MODEL_B_GRID_SPACING_YEARS = 1.0  # common physical-tenor grid spacing, Appendix M.1
+EXP4_MODEL_B_MIN_NODES_PAPER = 96  # "at least 96 nodes on the shortest curve", Appendix M.1/data_requirements
+EXP4_MODEL_B_MIN_NODES_RUN = 24  # executed minimum node count (runtime/memory reduction, see RESULTS.md)
+EXP4_MODEL_B_MAX_NODES_PER_COUNTRY = 220  # numerical safeguard (not a paper value): caps the physical
+# grid so that transient Nelder-Mead steps with very small psi_c cannot blow up the state-vector
+# dimension (Appendix M.1 notes this dimension "can jump discontinuously" and reach >1e6 nodes);
+# clocks are soft-penalized in the loss before this cap is ever reached (see src/model_b_calibration.py)
 EXP4_N_ROBUSTNESS_DRAWS_PAPER = 4  # random draws removing one-third of bonds, Appendix M.3
 EXP4_N_ROBUSTNESS_DRAWS_RUN = 2  # executed draws (runtime reduction, see RESULTS.md)
 EXP4_REMOVE_FRACTION = 1.0 / 3.0  # fraction of bonds removed in the robustness check, Appendix M.3
+
+# ---------------------------------------------------------------------------
+# Shared nine-country ground-truth coupling matrix (synthetic, not a paper value)
+# ---------------------------------------------------------------------------
+TRUE_Q_SEED = 7  # seed for the synthetic nine-country ground-truth coupling matrix Q (data/generate_synthetic.py)
+TRUE_Q_SOFTEST_EIGENVALUE_FRACTION = 1.0 / 35.0  # softest (common-level) eigenvalue relative to the
+# next smallest, loosely set near the paper's reported ratio of ~35x (Sec. IV.B), as a synthetic target,
+# not an estimate from real data
