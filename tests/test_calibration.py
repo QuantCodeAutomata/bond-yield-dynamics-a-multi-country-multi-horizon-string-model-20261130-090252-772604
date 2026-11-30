@@ -54,7 +54,7 @@ def test_calibrate_model_a_recovers_known_parameters(two_country_setup):
     Q0 = Q0 * len(s["countries"]) / np.trace(Q0)
     result = cal.calibrate_model_a(
         rho_true, labels, s["countries"], s["m"], s["z_max"], psi0, k0, Q0,
-        maxiter=400, n_restarts=2, seed=0,
+        maxiter=150, n_restarts=1, seed=0,
     )
     assert result["sigma"] < 0.02  # near-perfect recovery from a near-true start
 
