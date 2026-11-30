@@ -29,7 +29,7 @@ evaluation. The literal instruction to reuse "the same maxiter/n_restarts
 conventions as exp_2's reduced run" (`cfg.EXP2_NELDER_MEAD_MAXITER_RUN` = 250,
 `cfg.EXP2_NELDER_MEAD_RESTARTS_RUN` = 2) would therefore take on the order of
 tens of minutes to an hour PER Model B calibration call, which is not
-tractable within this task's time budget for the several calibration calls
+tractable within the available compute time for the several calibration calls
 needed (main fit, robustness-draw refit). Model B's calibration in the
 default (non `--full`) run therefore uses a further-reduced local budget
 (`MODEL_B_MAXITER_RUN`, `MODEL_B_RESTARTS_RUN` below), documented here and in
@@ -70,7 +70,7 @@ MODEL_B_RESTARTS_FULL = 2
 # ---------------------------------------------------------------------------
 # Step 2: held-out bond selection (duplicated from exp_2's
 # compute_heldout_mask/tenors_by_country_from_labels; exp2.py is not imported
-# per the task constraints, so this is intentionally re-implemented here).
+# so this is intentionally re-implemented here to keep exp3/exp4 independent).
 # ---------------------------------------------------------------------------
 def compute_heldout_mask(labels: list[tuple[str, float]], countries: list[str]) -> np.ndarray:
     is_heldout = np.zeros(len(labels), dtype=bool)
@@ -199,10 +199,9 @@ def run(full: bool = False) -> dict:
     n_restarts_b = MODEL_B_RESTARTS_FULL if full else MODEL_B_RESTARTS_RUN
     delta_theta = cfg.EXP4_MODEL_B_GRID_SPACING_YEARS
     n_robustness_draws = cfg.EXP4_N_ROBUSTNESS_DRAWS_PAPER if full else 1
-    # The literal task instruction for the default run is "ONE random draw
-    # (not four)"; `cfg.EXP4_N_ROBUSTNESS_DRAWS_RUN` (= 2) is the closest
-    # existing config constant but is not used here for the default run,
-    # since it does not match that explicit instruction (reported mismatch).
+    # The default run uses a single robustness draw (instead of the four
+    # independent draws of Appendix M.3) to keep runtime tractable;
+    # `cfg.EXP4_N_ROBUSTNESS_DRAWS_RUN` (= 2) is not used here.
 
     # --- Step 1: SAME synthetic ground-truth panel as exp_2.
     tenors = gs.assign_tenors(countries, bonds_per_country, cfg.TENOR_RANGE_PAPER)

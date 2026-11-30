@@ -45,7 +45,7 @@ MAX_PHYSICAL_GRID_NODES = 100
 # Lyapunov solve inside `sm.field_covariance` is O(n^3) in the total state
 # dimension n, so this is the dominant cost of every Model B evaluation
 # (measured: ~6.7s at n~1245, ~38s at n~2130, consistent with cubic
-# scaling). Within this task's compute budget this cap is set to ~100
+# scaling). Given the available compute time this cap is set to ~100
 # nodes/country (~900 total for 9 countries, ~1-3s/eval) so that a Nelder-
 # Mead calibration (which needs dim+1 ~= 64 evaluations just for its initial
 # simplex) remains tractable. This means the grid's clock image can fall

@@ -12,10 +12,9 @@ noise intensities eps_i a known answer to check the calibration against.
 
 Run: python -m exp.exp3 [--full]
 
-Config-name mapping (several EXP3_* names assumed by the task description
-are not present verbatim in `src/config.py`; the closest existing constant is
-used instead, or a local default is defined in this file when no analogue
-exists at all):
+Config-name mapping (a few auxiliary EXP3_* parameters are not present
+verbatim in `src/config.py`; the closest existing constant is used instead,
+or a local default is defined in this file when no analogue exists at all):
   * EXP3_HORIZONS_SECONDS_PAPER -> cfg.EXP3_HORIZONS_SECONDS (the single list
     already in config.py; used unchanged under --full).
   * EXP3_HORIZONS_SECONDS_RUN -> no analogue; HORIZONS_RUN below is a
@@ -62,7 +61,7 @@ Z_SUPPORT = (0.05, 1.0)  # common latent support for the neutral-factor Q0 proxy
 # matrix exponentials (one per horizon) at EVERY function evaluation, many
 # hundreds of times; at cfg.M_GRID_NODES_RUN (48, the daily-experiment
 # resolution) a single evaluation costs ~2.5s (dim = 9*48 = 432), making the
-# full calibration intractable within this task's time budget. This
+# full calibration intractable within the available compute time. This
 # experiment therefore uses a much coarser grid (dim = 9*8 = 72), cutting the
 # per-evaluation Lyapunov/expm cost by roughly (432/72)**3 ~= 216x; the
 # simulated path, the Epps curves and the calibration all consistently use
@@ -134,10 +133,9 @@ def save_epps_curve_plot(curves_agg: dict, path: Path) -> None:
 def run(full: bool = False) -> dict:
     """Steps 1-7 of the exp_3 methodology (simulate -> empirical Epps curves
     -> joint calibration of psi/k/Q/tau/eps -> crossover times -> compare to
-    ground truth). Step 8 (reduced block-wise tau_cd/eps_cd fit) is SKIPPED
-    here as the optional supplementary scenario explicitly allowed by the
-    task description when time/compute budget does not allow it; no
-    block-level numbers are fabricated.
+    ground truth). Step 8 (the conditional block-wise tau_cd/eps_cd
+    recalibration of Appendix L.2) is SKIPPED here given the available
+    compute time; no block-level numbers are fabricated.
     """
     countries = cfg.COUNTRIES
     m = M_GRID_NODES_EXP3
